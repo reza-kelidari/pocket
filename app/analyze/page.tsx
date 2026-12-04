@@ -21,7 +21,7 @@ import NavbarTitle from "@/components/NavbarTitle";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DEFAULT_TIME_WINDOW } from "@/app/transactions/methods";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import CashFlow from "./components/CashFlow";
 import Profit from "./components/Profit";
 import { PrimaryColors } from "@/utility/shared/colors";

@@ -53,7 +53,7 @@ import { useMemo, useState } from "react";
 import Box from "@/components/Box";
 import WaterfallChart from "@/components/WaterfallChart";
 import TimeWindow from "@/components/TimeWindow";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import { useTimeWindow } from "@/utility/shared/useTimeWindow";
 import {
   FORECAST_METHODS,

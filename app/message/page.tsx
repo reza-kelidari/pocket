@@ -1,7 +1,7 @@
 "use client";
 import Button from "@/components/Button";
 import Description from "@/components/Description";
-import Info from "@/icons/Info";
+import Info from "@/icons/General/Info";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 

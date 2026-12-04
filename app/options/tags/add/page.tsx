@@ -2,7 +2,7 @@
 
 import Capsule from "@/components/Capsule";
 import NavbarTitle from "@/components/NavbarTitle";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import { TagType } from "@/utility/shared/tagTypes";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { getAll, putItem } from "@/utility/db/Database";

@@ -1,7 +1,7 @@
 "use client";
 
 import Button from "@/components/Button";
-import Info from "@/icons/Info";
+import Info from "@/icons/General/Info";
 import { useRouter, useSearchParams } from "next/navigation";
 import { JSX, useEffect, useState } from "react";
 import { deleteItem, getAll, getItem, putItem } from "@/utility/db/Database";

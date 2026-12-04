@@ -2,9 +2,15 @@
 
 import { AccountColors } from "@/utility/shared/colors";
 import { TransactionType } from "@/utility/shared/transactionTypes";
-import Wallet from "@/icons/Wallet";
+import Wallet from "@/icons/Accounts/Wallet";
 import Link from "next/link";
 import { AccountType } from "@/utility/accounts/types";
+import { IconComponent } from "@/icons/types";
+import Transfer from "@/icons/General/Transfer";
+import {
+  findCategoryIcon,
+  TransactionCategories,
+} from "@/utility/shared/transactionCategories";
 
 type TransactionItemParamsType = {
   transaction: TransactionType;
@@ -43,6 +49,19 @@ export default function TransactionItem({
     year: !isSameYear ? "numeric" : undefined,
   };
 
+  const TxIcon: IconComponent = (() => {
+    switch (type) {
+      case "initial":
+        return Wallet;
+      case "transfer":
+        return Transfer;
+      case "debit":
+        return findCategoryIcon("income", Number(credit));
+      case "credit":
+        return findCategoryIcon("expense", Number(debit));
+    }
+  })();
+
   return (
     <Link
       href={`/transactions/detail?id=${txID}`}
@@ -51,7 +70,7 @@ export default function TransactionItem({
       <div
         className={`w-10 h-10 rounded-2xl grid place-content-center shrink-0 ${AccountColors[account?.color].primary}`}
       >
-        <Wallet fill="#fff" height={25} width={25} />
+        <TxIcon fill="#fff" height={25} width={25} />
       </div>
       <div className="flex flex-col gap-2 w-full">
         <h1 className="text-xs">{txName}</h1>

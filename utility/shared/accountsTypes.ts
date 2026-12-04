@@ -1,8 +1,8 @@
-import Bank from "@/icons/Bank";
-import Book from "@/icons/Book";
-import Candle from "@/icons/Candle";
-import CryptoCoin from "@/icons/CryptoCoin";
-import Wallet from "@/icons/Wallet";
+import Bank from "@/icons/Accounts/Bank";
+import Book from "@/icons/Accounts/Book";
+import Candle from "@/icons/Accounts/Candle";
+import CryptoCoin from "@/icons/Accounts/CryptoCoin";
+import Wallet from "@/icons/Accounts/Wallet";
 
 /**
  * Defines `Account Types` object

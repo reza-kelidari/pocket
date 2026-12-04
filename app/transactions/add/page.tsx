@@ -2,7 +2,7 @@
 
 import Capsule from "@/components/Capsule";
 import NavbarTitle from "@/components/NavbarTitle";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import { TransactionType } from "@/utility/shared/transactionTypes";
 import { AccountType } from "@/utility/accounts/types";
 import Link from "next/link";

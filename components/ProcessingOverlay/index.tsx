@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Database from "@/icons/Database";
+import Database from "@/icons/General/Database";
 import type { IconComponent } from "@/icons/types";
 
 /**

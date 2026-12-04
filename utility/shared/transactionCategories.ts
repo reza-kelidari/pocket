@@ -1,6 +1,97 @@
-import Wallet from "@/icons/Wallet";
+/**
+ * Canonical transaction category tree.
+ *
+ * The tree is split into two kinds, each a flat list of groups, and each
+ * group holds an ordered list of sub-categories:
+ *
+ * - `expense` — money-out categories (referenced by `credit` transactions).
+ * - `income` — money-in categories (referenced by `debit` transactions).
+ *
+ * ### ID scheme
+ *
+ * Category IDs are hierarchical 32-bit integers:
+ *
+ * - Expense groups use the `0x02xx0000` prefix; income groups use
+ *   `0x03xx0000`.
+ * - A sub-category's ID is its group's ID plus a 1-based sequential
+ *   suffix (e.g. group `0x02010000` → subs `0x02010001`, `0x02010002`, …).
+ *
+ * Because the scheme is hierarchical, a sub-category's group can be
+ * recovered from its ID with a simple range check — no reverse mapping
+ * is required.
+ *
+ * ### Persistence
+ *
+ * Transactions persist category *IDs*, not names, so categories may be
+ * renamed freely. Removing or renumbering an existing ID, however, is a
+ * breaking change: transactions still referencing the removed ID will
+ * resolve to `undefined` in {@link findCategoryIcon}, and callers are
+ * expected to render a fallback (commonly the `Wallet` icon).
+ *
+ * @module utility/shared/transactionCategories
+ */
 
-export const TransactionCategories = {
+import type { IconComponent } from "@/icons/types";
+import Wallet from "@/icons/Accounts/Wallet";
+import Adjust from "@/icons/Income/Adjust";
+import Calendar from "@/icons/Income/Calendar";
+import Dice from "@/icons/Income/Dice";
+import Gift from "@/icons/Income/Gift";
+import GrantAid from "@/icons/Income/GrantAid";
+import Income from "@/icons/Income/Income";
+import Profit from "@/icons/Income/Profit";
+import Refund from "@/icons/Income/Refund";
+import Rent from "@/icons/Income/Rent";
+import Sell from "@/icons/Income/Sell";
+import Time from "@/icons/Income/Time";
+import Forbidden from "@/icons/General/Forbidden";
+
+/**
+ * A single sub-category (leaf node) of the category tree.
+ *
+ * Sub-categories are the values actually stored on transactions: a
+ * transaction holds the sub-category's `id`, and the UI resolves its
+ * display name and icon from this tree at render time.
+ */
+export type TransactionCategoryItem = {
+  /** Stable hierarchical ID (see module docs). Persisted on transactions. */
+  id: number;
+  /** Persian display name shown in pickers and transaction rows. */
+  name: string;
+  /** Icon rendered for transactions filed under this category. */
+  icon: IconComponent;
+};
+
+/**
+ * A category group (branch node): a themed collection of related
+ * sub-categories, e.g. «مواد غذایی» or «درآمد مستقیم».
+ */
+export type TransactionCategoryGroup = {
+  /** Stable hierarchical ID (see module docs). */
+  id: number;
+  /** Persian display name of the group. */
+  name: string;
+  /** Ordered sub-categories belonging to this group. */
+  sub: readonly TransactionCategoryItem[];
+};
+
+/** Shape of the exported {@link TransactionCategories} tree. */
+export type TransactionCategoriesType = {
+  /** Money-out categories, referenced by `credit` transactions. */
+  expense: readonly TransactionCategoryGroup[];
+  /** Money-in categories, referenced by `debit` transactions. */
+  income: readonly TransactionCategoryGroup[];
+};
+
+/**
+ * The canonical, ordered category tree.
+ *
+ * Arrays are intentionally ordered: category pickers render groups and
+ * sub-categories in this exact order, so inserting new entries mid-list
+ * is allowed. Removing or renumbering existing IDs is not — see the
+ * persistence notes in the module docs.
+ */
+export const TransactionCategories: TransactionCategoriesType = {
   expense: [
     {
       id: 0x02010000,
@@ -127,7 +218,6 @@ export const TransactionCategories = {
         { id: 0x020b0001, name: "کابل و تبدیل", icon: Wallet },
         { id: 0x020b0002, name: "پاوربانک", icon: Wallet },
         { id: 0x020b0003, name: "محافظ برق", icon: Wallet },
-        { id: 0x020b0004, name: "قطعات کامپیوتر", icon: Wallet },
       ],
     },
     {
@@ -283,28 +373,61 @@ export const TransactionCategories = {
       id: 0x03010000,
       name: "درآمد مستقیم",
       sub: [
-        { id: 0x03010001, name: "حقوق و دستمزد", icon: Wallet },
-        { id: 0x03010002, name: "عیدی و سنوات", icon: Wallet },
-        { id: 0x03010003, name: "اضافه‌کاری", icon: Wallet },
-        { id: 0x03010004, name: "پاداش، KPI", icon: Wallet },
-        { id: 0x03010005, name: "سایر مزایا", icon: Wallet },
+        { id: 0x03010001, name: "حقوق و دستمزد", icon: Income },
+        { id: 0x03010002, name: "عیدی و سنوات", icon: Calendar },
+        { id: 0x03010003, name: "اضافه‌کاری", icon: Time },
+        { id: 0x03010004, name: "پاداش، KPI", icon: Income },
+        { id: 0x03010005, name: "سایر مزایا", icon: Income },
       ],
     },
     {
       id: 0x03020000,
       name: "درآمد غیرمستقیم",
       sub: [
-        { id: 0x03020001, name: "کمک بلاعوض", icon: Wallet },
-        { id: 0x03020002, name: "قرعه‌کشی", icon: Wallet },
-        { id: 0x03020003, name: "هدایای دریافتی", icon: Wallet },
-        { id: 0x03020004, name: "بازپرداخت‌ها", icon: Wallet },
-        { id: 0x03020005, name: "سود بانکی", icon: Wallet },
-        { id: 0x03020006, name: "سود سرمایه‌گذاری", icon: Wallet },
-        { id: 0x03020007, name: "سود سهام عدالت", icon: Wallet },
-        { id: 0x03020008, name: "اجاره دارایی‌ها", icon: Wallet },
-        { id: 0x03020009, name: "فروش دارایی‌ها", icon: Wallet },
-        { id: 0x0302000a, name: "سود ناشی‌از اصلاح مانده‌ها", icon: Wallet },
+        { id: 0x03020001, name: "کمک بلاعوض", icon: GrantAid },
+        { id: 0x03020002, name: "قرعه‌کشی", icon: Dice },
+        { id: 0x03020003, name: "هدایای دریافتی", icon: Gift },
+        { id: 0x03020004, name: "بازپرداخت‌ها", icon: Refund },
+        { id: 0x03020005, name: "سود بانکی", icon: Profit },
+        { id: 0x03020006, name: "سود سرمایه‌گذاری", icon: Profit },
+        { id: 0x03020007, name: "سود سهام عدالت", icon: Profit },
+        { id: 0x03020008, name: "اجاره دارایی‌ها", icon: Rent },
+        { id: 0x03020009, name: "فروش دارایی‌ها", icon: Sell },
+        { id: 0x0302000a, name: "سود ناشی‌از اصلاح مانده‌ها", icon: Adjust },
       ],
     },
   ],
-} as const;
+};
+
+/**
+ * Resolves the icon of a category by kind and ID.
+ *
+ * Flattens every group of the requested kind and returns the first
+ * sub-category whose ID matches. An unknown ID (or an ID removed from
+ * the tree after transactions were filed under it) results in
+ * `undefined` — callers are expected to render a fallback rather than
+ * pass `undefined` to JSX.
+ *
+ * @param kind - Which half of the tree to search: `"income"` for
+ *               `debit` transactions, `"expense"` for `credit`
+ *               transactions.
+ * @param id - The hierarchical category ID stored on the transaction
+ *             (see module docs).
+ * @returns The matching category's icon, or `undefined` when no
+ *          sub-category in the given kind matches `id`.
+ *
+ * @example
+ * ```ts
+ * // A debit transaction filed under «حقوق و دستمزد» (0x03010001).
+ * const TxIcon = findCategoryIcon("income", 0x03010001) ?? Wallet;
+ * ```
+ */
+export function findCategoryIcon(
+  kind: "expense" | "income",
+  id: number,
+): IconComponent {
+  return (
+    TransactionCategories[kind].flatMap((g) => g.sub).find((i) => i.id === id)
+      ?.icon ?? Forbidden
+  );
+}

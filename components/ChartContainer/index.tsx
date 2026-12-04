@@ -26,7 +26,7 @@ import { AccountColorType } from "@/utility/accounts/types";
 import { AccountColors, PrimaryColors } from "@/utility/shared/colors";
 import ChartBox from "./ChartBox";
 import Box from "../Box";
-import Info from "@/icons/Info";
+import Info from "@/icons/General/Info";
 
 /** Sentinel value meaning "no time restriction" (≈ 100 years). */
 const ALL_TIME = 36500;

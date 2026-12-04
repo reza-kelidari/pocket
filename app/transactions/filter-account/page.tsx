@@ -3,7 +3,7 @@
 import Capsule from "@/components/Capsule";
 import NavbarTitle from "@/components/NavbarTitle";
 import AccountsListElement from "@/components/AccountsListElement";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { filterToUrl, parseStringArray } from "../methods";

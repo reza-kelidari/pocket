@@ -1,6 +1,6 @@
 "use client";
 
-import Right from "@/icons/Right";
+import Right from "@/icons/General/Right";
 import { useRouter } from "next/navigation";
 import { ComponentProps } from "react";
 

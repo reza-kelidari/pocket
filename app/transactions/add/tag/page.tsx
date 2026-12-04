@@ -2,7 +2,7 @@
 
 import ListElement from "@/components/ListElement";
 import NavbarTitle from "@/components/NavbarTitle";
-import Tag from "@/icons/Tag";
+import Tag from "@/icons/General/Tag";
 import { PrimaryColors } from "@/utility/shared/colors";
 import { getAll } from "@/utility/db/Database";
 import { TagType } from "@/utility/shared/tagTypes";

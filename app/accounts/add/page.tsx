@@ -1,7 +1,7 @@
 "use client";
 import Capsule from "@/components/Capsule";
 import NavbarTitle from "@/components/NavbarTitle";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import { AccountColorType, AccountType } from "@/utility/accounts/types";
 import {
   jalaliToTimestamp,

@@ -3,9 +3,9 @@
 import ListElement from "@/components/ListElement";
 import NavbarTitle from "@/components/NavbarTitle";
 import { PrimaryColors } from "@/utility/shared/colors";
-import Database from "@/icons/Database";
-import Forbidden from "@/icons/Forbidden";
-import Tag from "@/icons/Tag";
+import Database from "@/icons/General/Database";
+import Forbidden from "@/icons/General/Forbidden";
+import Tag from "@/icons/General/Tag";
 import { usePathname } from "next/navigation";
 
 export default function Options() {

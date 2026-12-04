@@ -2,7 +2,7 @@
 import Capsule from "@/components/Capsule";
 import CapsuleLoading from "@/components/Skeletons/CapsuleLoading";
 import NavbarTitle from "@/components/NavbarTitle";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import { AccountColorType, AccountType } from "@/utility/accounts/types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";

@@ -1,7 +1,7 @@
 "use client";
 
 import Button from "@/components/Button";
-import Info from "@/icons/Info";
+import Info from "@/icons/General/Info";
 import ProcessingOverlay from "@/components/ProcessingOverlay";
 import { AccountColors } from "@/utility/shared/colors";
 import { DatabaseStores } from "@/utility/keys/database";

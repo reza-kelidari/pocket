@@ -36,7 +36,7 @@ import Capsule from "@/components/Capsule";
 import NavbarTitle from "@/components/NavbarTitle";
 import TransactionItem from "@/components/TransactionItem";
 import TransactionItemLoading from "@/components/Skeletons/TransactionItemLoading";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -47,7 +47,7 @@ import {
 } from "./methods";
 import { AccountColors } from "@/utility/shared/colors";
 import Description from "@/components/Description";
-import Filter from "@/icons/Filter";
+import Filter from "@/icons/General/Filter";
 import Button from "@/components/Button";
 import { AccountType } from "@/utility/accounts/types";
 import { TransactionType } from "@/utility/shared/transactionTypes";

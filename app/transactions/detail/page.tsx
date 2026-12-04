@@ -5,7 +5,7 @@ import Capsule from "@/components/Capsule";
 import NavbarTitle from "@/components/NavbarTitle";
 import { AccountColors, PrimaryColors } from "@/utility/shared/colors";
 import { getCategoryById } from "@/utility/shared/transactionsMethods";
-import Pen from "@/icons/Pen";
+import Pen from "@/icons/General/Pen";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ComponentProps, useEffect, useState } from "react";
 import { TagType } from "@/utility/shared/tagTypes";

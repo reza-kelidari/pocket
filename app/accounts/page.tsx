@@ -6,9 +6,9 @@ import NavbarTitle from "@/components/NavbarTitle";
 import useBalances from "@/utility/balance/service/useBalances";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Left from "@/icons/Left";
+import Left from "@/icons/General/Left";
 import SwipeableElement from "@/components/SwipeableElement";
-import Right from "@/icons/Right";
+import Right from "@/icons/General/Right";
 import SortableAccountElement from "@/components/SortableElement";
 import {
   DndContext,
