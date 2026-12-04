@@ -98,7 +98,7 @@ export default function AddAccount() {
   const resetFormState = useCallback(() => {
     const clearedForm: NewAccountFormType = {
       ...defaultForm,
-      id: crypto.randomUUID(),
+      id: generateUUId(),
       createTimestamp: Date.now(),
     };
     setForm(clearedForm);
@@ -141,7 +141,7 @@ export default function AddAccount() {
       order: maxOrder + 1,
     };
 
-    const initialTxId = crypto.randomUUID();
+    const initialTxId = generateUUId();
 
     try {
       const res = await fetch("/api/accounts/save", {

@@ -173,9 +173,12 @@ export const TransactionCategories: TransactionCategoriesType = {
         { id: 0x02070002, name: "شامپو، صابون", icon: Wallet },
         { id: 0x02070003, name: "پودر لباسشویی", icon: Wallet },
         { id: 0x02070004, name: "سفیدکننده لباس", icon: Wallet },
-        { id: 0x02070005, name: "مایع ظرفشویی", icon: Wallet },
+        { id: 0x02070005, name: "مایع ظرف‌شویی", icon: Wallet },
         { id: 0x02070006, name: "شوینده‌های قوی و جرم‌گیر", icon: Wallet },
         { id: 0x02070007, name: "اسپری، ژل، تافت مو", icon: Wallet },
+        { id: 0x02070008, name: "دستمال کاغذی", icon: Wallet },
+        { id: 0x02070009, name: "دستمال توالت", icon: Wallet },
+        { id: 0x02070010, name: "اسکاچ، سیم ظرف‌شویی", icon: Wallet },
       ],
     },
     {
