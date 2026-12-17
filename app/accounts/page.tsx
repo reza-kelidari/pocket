@@ -1,3 +1,4 @@
+
 "use client";
 
 import Capsule from "@/components/Capsule";
@@ -29,6 +30,7 @@ import { putItem } from "@/utility/db/Database";
 import { DatabaseStores } from "@/utility/keys/database";
 import AccountsListElementLoading from "@/components/Skeletons/AccountsListElementLoading";
 import { useBalancesAndAccounts } from "@/utility/shared/useBalancesAndAccounts";
+import Archive from "@/icons/General/Archive";
 
 export default function Accounts() {
   const [accounts, setAccounts] = useState<AccountType[]>([]);
@@ -42,6 +44,7 @@ export default function Accounts() {
   const fetchAll = useBalancesAndAccounts();
 
   const haveUserAccount = accounts.filter((item) => !item.default).length > 0;
+  const archivedCount = accounts.filter((item) => item.archived).length;
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
@@ -86,8 +89,12 @@ export default function Accounts() {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const visibleAccounts = accounts.filter((a) => !a.hidden);
-    const hiddenAccounts = accounts.filter((a) => a.hidden);
+    const visibleAccounts = accounts.filter(
+      (a) => !a.hidden && !a.archived,
+    );
+    const hiddenAccounts = accounts.filter(
+      (a) => a.hidden || a.archived,
+    );
 
     const oldIndex = visibleAccounts.findIndex((a) => a.id === active.id);
     const newIndex = visibleAccounts.findIndex((a) => a.id === over.id);
@@ -146,7 +153,7 @@ export default function Accounts() {
               </span>
             )}
             <span className="text-[10px] text-secondary flex items-center gap-1">
-              برای ویرایش به چپ بکشید
+              برای ویرایش و آرشیو به چپ بکشید
               <Left className="fill-secondary" height={15} width={15} />
             </span>
           </div>
@@ -167,12 +174,15 @@ export default function Accounts() {
               onDragEnd={handleDragEnd}
             >
               <SortableContext
-                items={accounts.filter((a) => !a.hidden).map((a) => a.id)}
+                items={accounts
+                  .filter((a) => !a.hidden && !a.archived)
+                  .map((a) => a.id)}
                 strategy={verticalListSortingStrategy}
               >
                 {accounts.map(
                   (account) =>
-                    !account.hidden && (
+                    !account.hidden &&
+                    !account.archived && (
                       <SortableAccountElement
                         key={account.id}
                         account={account}
@@ -189,6 +199,12 @@ export default function Accounts() {
                           cancelConfirmSignal={dragCounter}
                           onEdit={() =>
                             router.push(`/accounts/edit?id=${account.id}`)
+                          }
+                          onArchive={
+                            account.default
+                              ? undefined
+                              : () =>
+                                  router.push(`/accounts/archive?id=${account.id}`)
                           }
                           onDelete={() =>
                             router.push(`/accounts/delete?id=${account.id}`)
@@ -209,6 +225,18 @@ export default function Accounts() {
           </div>
         )}
       </div>
+
+      {!isLoading && (
+        <Capsule
+          Icon={Archive}
+          href="/accounts/archived"
+          className="w-fit justify-self-center"
+        >
+          {archivedCount > 0
+            ? `حساب‌های آرشیو‌شده (${archivedCount.toLocaleString("fa-ir")})`
+            : "حساب‌های آرشیو‌شده"}
+        </Capsule>
+      )}
     </div>
   );
 }

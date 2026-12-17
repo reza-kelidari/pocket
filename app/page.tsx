@@ -224,7 +224,8 @@ export default function Home() {
           ) : (
             accounts.map(
               (account) =>
-                !account.hidden && (
+                !account.hidden &&
+                !account.archived && (
                   <AccountCard
                     key={account.id}
                     lastBalance={

@@ -49,17 +49,19 @@ export async function POST(req: NextRequest) {
         const orderR = sanitizeInteger(acc.order, 0, 99999);
         const defaultR = sanitizeBoolean(acc.default);
         const hiddenR = sanitizeBoolean(acc.hidden);
+        const archivedR = sanitizeBoolean(acc.archived);
 
         await client.query(
-          `INSERT INTO accounts (id, user_id, name, type, "order", color, "default", hidden)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          `INSERT INTO accounts (id, user_id, name, type, "order", color, "default", hidden, archived)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
            ON CONFLICT (id) DO UPDATE SET
              name = EXCLUDED.name,
              type = EXCLUDED.type,
              "order" = EXCLUDED."order",
              color = EXCLUDED.color,
              "default" = EXCLUDED."default",
-             hidden = EXCLUDED.hidden
+             hidden = EXCLUDED.hidden,
+             archived = EXCLUDED.archived
            WHERE accounts.user_id = $2`,
           [
             idR.value,
@@ -70,6 +72,10 @@ export async function POST(req: NextRequest) {
             colorR.valid ? colorR.value : "black",
             defaultR.valid ? defaultR.value : false,
             hiddenR.valid ? hiddenR.value : false,
+            // Default accounts can never be archived, even from a backup file.
+            archivedR.valid && !(defaultR.valid && defaultR.value)
+              ? archivedR.value
+              : false,
           ],
         );
       }

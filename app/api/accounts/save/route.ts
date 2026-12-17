@@ -43,6 +43,15 @@ export async function POST(req: NextRequest) {
     const orderR = sanitizeInteger(account?.order, 0, 99999);
     const defR = sanitizeBoolean(account?.default);
     const hidR = sanitizeBoolean(account?.hidden);
+    const archR = sanitizeBoolean(account?.archived);
+
+    // Default accounts can never be archived.
+    if (archR.valid && archR.value && defR.valid && defR.value) {
+      return NextResponse.json(
+        { error: "حساب‌های پیش‌فرض قابل آرشیو شدن نیستند." },
+        { status: 400 },
+      );
+    }
 
     let txId: string | null = null;
     let txValue = 0;
@@ -76,15 +85,16 @@ export async function POST(req: NextRequest) {
       await client.query("BEGIN");
 
       await client.query(
-        `INSERT INTO accounts (id, user_id, name, type, "order", color, "default", hidden)
-         VALUES ($1, $2, $3, $4::account_type, $5, $6::account_color, $7, $8)
+        `INSERT INTO accounts (id, user_id, name, type, "order", color, "default", hidden, archived)
+         VALUES ($1, $2, $3, $4::account_type, $5, $6::account_color, $7, $8, $9)
          ON CONFLICT (id) DO UPDATE SET
            name = EXCLUDED.name,
            type = EXCLUDED.type,
            "order" = EXCLUDED."order",
            color = EXCLUDED.color,
            "default" = EXCLUDED."default",
-           hidden = EXCLUDED.hidden
+           hidden = EXCLUDED.hidden,
+           archived = EXCLUDED.archived
          WHERE accounts.user_id = $2`,
         [
           accIdR.value,
@@ -95,6 +105,7 @@ export async function POST(req: NextRequest) {
           colorR.value,
           defR.valid ? defR.value : false,
           hidR.valid ? hidR.value : false,
+          archR.valid ? archR.value : false,
         ],
       );
 

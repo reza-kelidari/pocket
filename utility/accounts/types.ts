@@ -26,6 +26,7 @@ export type AccountTypesType = keyof typeof AccountTypes;
  * @param color Account color key
  * @param lastBalance Account last balance, calculated through methods
  * @param type Account type
+ * @param archived Whether the account is archived — hidden from account menus and pickers, but its transactions still count in analysis and transfers
  */
 
 export type AccountType = {
@@ -36,4 +37,5 @@ export type AccountType = {
   type: AccountTypesType;
   default?: boolean;
   hidden?: boolean;
+  archived?: boolean;
 };

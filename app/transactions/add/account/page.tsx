@@ -162,8 +162,11 @@ export default function AccountSelector() {
     navbarTitle = "حساب مبدأ";
   }
 
+  // Archived accounts are hidden from the new-transaction account picker
+  // (both for normal transactions and transfers). They stay available in
+  // analysis, charts and the opposite side of existing transfers.
   const visibleAccounts = accounts.filter(
-    (item) => transactionType === "transfer" || !item.hidden,
+    (item) => !item.hidden && !(item.archived && transactionType !== "initial"),
   );
 
   const balancesCount = getBalances().length;

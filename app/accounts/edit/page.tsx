@@ -1,8 +1,10 @@
+
 "use client";
 import Capsule from "@/components/Capsule";
 import CapsuleLoading from "@/components/Skeletons/CapsuleLoading";
 import NavbarTitle from "@/components/NavbarTitle";
 import Left from "@/icons/General/Left";
+import Archive from "@/icons/General/Archive";
 import { AccountColorType, AccountType } from "@/utility/accounts/types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -262,6 +264,25 @@ export default function AccountEdit() {
             onCreateChange={handleCreateChange}
             onColorChange={handleColorChange}
           />
+          {!account.default && (
+            <div className="mt-10 grid gap-2">
+              <span className="text-xs">آرشیو حساب</span>
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(`/accounts/archive?id=${account.id}`)
+                }
+                className="flex items-center justify-between h-12 w-full border border-elements-border bg-elements-background px-4 rounded-2xl text-sm active:bg-elements-background/70 transition-colors cursor-pointer"
+              >
+                <span>آرشیو کردن این حساب</span>
+                <Archive width={16} height={16} className="fill-secondary" />
+              </button>
+              <span className="text-[10px] text-secondary leading-5">
+                حساب آرشیو‌شده در منوها نمایش داده نمی‌شود اما هیچ تراکنشی از آن
+                حذف نمی‌شود.
+              </span>
+            </div>
+          )}
         </div>
       ) : null}
     </div>

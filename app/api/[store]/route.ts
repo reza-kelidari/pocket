@@ -128,6 +128,11 @@ const STORE_VALIDATORS: Record<string, Record<string, FieldValidator>> = {
       required: false,
       emptyValue: false,
     },
+    archived: {
+      sanitize: sanitizeBoolean,
+      required: false,
+      emptyValue: false,
+    },
   },
   transactions: {
     time: { sanitize: sanitizeTimestamp, required: true },

@@ -2,6 +2,9 @@ import { useState, useRef, useEffect } from "react";
 import Button from "@/components/Button";
 
 const ACTION_WIDTH = 100;
+// Combined width of the edit + archive buttons cluster (two 22.5-unit
+// buttons + gap), used when both actions exist behind the left swipe.
+const EDIT_CLUSTER_WIDTH = 200;
 
 export default function SwipeableElement({
   children,
@@ -9,6 +12,8 @@ export default function SwipeableElement({
   onOpenChange,
   onCloseOthers,
   onEdit,
+  onArchive,
+  onUnarchive,
   onDelete,
   defaultAccount,
   cancelConfirmSignal,
@@ -19,6 +24,8 @@ export default function SwipeableElement({
   onOpenChange: (open: boolean) => void;
   onCloseOthers: () => void;
   onEdit?: () => void;
+  onArchive?: () => void;
+  onUnarchive?: () => void;
   onDelete?: () => void;
   defaultAccount?: boolean;
   cancelConfirmSignal?: number;
@@ -33,11 +40,17 @@ export default function SwipeableElement({
   const prevSignal = useRef(cancelConfirmSignal);
 
   const canEdit = !!onEdit;
+  const canArchive = !!onArchive;
+  const canUnarchive = !!onUnarchive;
   const canDelete = !!onDelete && !defaultAccount;
 
-  const minTranslate = canEdit ? -ACTION_WIDTH : 0;
-  const maxTranslate = canDelete ? ACTION_WIDTH : 0;
-  const isSwipeable = canEdit || canDelete;
+  const minTranslate = canEdit
+    ? canArchive
+      ? -EDIT_CLUSTER_WIDTH
+      : -ACTION_WIDTH
+    : 0;
+  const maxTranslate = canDelete || canUnarchive ? ACTION_WIDTH : 0;
+  const isSwipeable = canEdit || canDelete || canUnarchive;
 
   useEffect(() => {
     if (!isOpen && !isDragging && !confirmingDelete) {
@@ -92,9 +105,9 @@ export default function SwipeableElement({
 
     if (startTranslateX.current === 0) {
       if (delta < -threshold && canEdit) {
-        setTranslateX(-ACTION_WIDTH);
+        setTranslateX(minTranslate);
         onOpenChange(true);
-      } else if (delta > threshold && canDelete) {
+      } else if (delta > threshold && (canDelete || canUnarchive)) {
         setTranslateX(ACTION_WIDTH);
         onOpenChange(true);
       } else {
@@ -106,7 +119,7 @@ export default function SwipeableElement({
         setTranslateX(0);
         onOpenChange(false);
       } else {
-        setTranslateX(-ACTION_WIDTH);
+        setTranslateX(startTranslateX.current);
       }
     } else if (startTranslateX.current > 0) {
       if (delta < -threshold) {
@@ -155,18 +168,44 @@ export default function SwipeableElement({
 
   return (
     <div className="relative overflow-hidden rounded-2xl">
-      {canEdit && !confirmingDelete && (
-        <div className="absolute inset-y-0 right-0 w-22.5 flex items-stretch me-2">
-          <Button onClick={onEdit} className="h-full! w-full">
-            ویرایش
-          </Button>
+      {(canEdit || canArchive) && !confirmingDelete && (
+        <div className="absolute inset-y-0 right-0 flex items-stretch me-2 gap-1">
+          {canEdit && (
+            <div className="w-22.5">
+              <Button onClick={onEdit} className="h-full! w-full">
+                ویرایش
+              </Button>
+            </div>
+          )}
+          {canArchive && (
+            <div className="w-22.5">
+              <Button secondary onClick={onArchive} className="h-full! w-full">
+                آرشیو
+              </Button>
+            </div>
+          )}
         </div>
       )}
-      {canDelete && !confirmingDelete && (
-        <div className="absolute inset-y-0 left-0 w-22.5 flex items-stretch ms-2">
-          <Button red onClick={handleDeleteClick} className="h-full! w-full">
-            حذف
-          </Button>
+      {(canDelete || canUnarchive) && !confirmingDelete && (
+        <div className="absolute inset-y-0 left-0 flex items-stretch ms-2 gap-1">
+          {canUnarchive && (
+            <div className="w-22.5">
+              <Button onClick={onUnarchive} className="h-full! w-full">
+                خروج از آرشیو
+              </Button>
+            </div>
+          )}
+          {canDelete && (
+            <div className="w-22.5">
+              <Button
+                red
+                onClick={handleDeleteClick}
+                className="h-full! w-full"
+              >
+                حذف
+              </Button>
+            </div>
+          )}
         </div>
       )}
       <div

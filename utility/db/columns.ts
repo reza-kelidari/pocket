@@ -18,6 +18,7 @@ export const ACCOUNT_COLUMNS = [
   "color",
   "default",
   "hidden",
+  "archived",
 ] as const;
 
 export const TRANSACTION_COLUMNS = [
