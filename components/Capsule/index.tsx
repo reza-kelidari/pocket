@@ -97,6 +97,7 @@ export default function Capsule({
   const content = (
     <>
       {children}
+
       <Icon
         height={15}
         width={15}

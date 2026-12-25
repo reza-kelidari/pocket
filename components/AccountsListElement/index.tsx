@@ -31,7 +31,7 @@ export default function AccountsListElement({
   return (
     <Link
       href={props.href ?? "#"}
-      className={`flex items-center justify-between p-4 rounded-2xl border
+      className={`flex items-center justify-between p-4 rounded-2xl border transition
         ${!disabled ? activeColors : disableColors}
         ${desaturated && "saturate-25 opacity-75"}`}
       {...props}
