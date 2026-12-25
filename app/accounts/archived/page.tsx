@@ -1,4 +1,3 @@
-
 /**
  * @fileoverview Archived Accounts Page
  *
@@ -108,7 +107,7 @@ export default function ArchivedAccounts() {
   return (
     <div className="p-7.5 grid gap-15">
       <div className="grid gap-7.5">
-        <NavbarTitle title="حساب‌های آرشیو‌شده" disabled />
+        <NavbarTitle title="حساب‌های آرشیو‌شده" />
       </div>
 
       <Description>
@@ -132,9 +131,7 @@ export default function ArchivedAccounts() {
             <SwipeableElement
               key={account.id}
               isOpen={openItemId === account.id}
-              onOpenChange={(open) =>
-                setOpenItemId(open ? account.id : null)
-              }
+              onOpenChange={(open) => setOpenItemId(open ? account.id : null)}
               onCloseOthers={() => {
                 setOpenItemId(null);
                 setDragCounter((c) => c + 1);

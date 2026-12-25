@@ -1,4 +1,3 @@
-
 "use client";
 
 import Capsule from "@/components/Capsule";
@@ -89,12 +88,8 @@ export default function Accounts() {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const visibleAccounts = accounts.filter(
-      (a) => !a.hidden && !a.archived,
-    );
-    const hiddenAccounts = accounts.filter(
-      (a) => a.hidden || a.archived,
-    );
+    const visibleAccounts = accounts.filter((a) => !a.hidden && !a.archived);
+    const hiddenAccounts = accounts.filter((a) => a.hidden || a.archived);
 
     const oldIndex = visibleAccounts.findIndex((a) => a.id === active.id);
     const newIndex = visibleAccounts.findIndex((a) => a.id === over.id);
@@ -204,7 +199,9 @@ export default function Accounts() {
                             account.default
                               ? undefined
                               : () =>
-                                  router.push(`/accounts/archive?id=${account.id}`)
+                                  router.push(
+                                    `/accounts/archive?id=${account.id}`,
+                                  )
                           }
                           onDelete={() =>
                             router.push(`/accounts/delete?id=${account.id}`)
@@ -226,15 +223,13 @@ export default function Accounts() {
         )}
       </div>
 
-      {!isLoading && (
+      {!isLoading && archivedCount > 0 && (
         <Capsule
           Icon={Archive}
           href="/accounts/archived"
           className="w-fit justify-self-center"
         >
-          {archivedCount > 0
-            ? `حساب‌های آرشیو‌شده (${archivedCount.toLocaleString("fa-ir")})`
-            : "حساب‌های آرشیو‌شده"}
+          حساب‌های آرشیو‌شده
         </Capsule>
       )}
     </div>

@@ -169,7 +169,7 @@ export default function SwipeableElement({
   return (
     <div className="relative overflow-hidden rounded-2xl">
       {(canEdit || canArchive) && !confirmingDelete && (
-        <div className="absolute inset-y-0 right-0 flex items-stretch me-2 gap-1">
+        <div className="absolute inset-y-0 right-0 flex items-stretch me-2 gap-2.5">
           {canEdit && (
             <div className="w-22.5">
               <Button onClick={onEdit} className="h-full! w-full">
