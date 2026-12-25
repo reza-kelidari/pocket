@@ -517,34 +517,14 @@ export default function ArchivedAccountDetails({
           ) : ledgerData && ledgerData.transactions.length > 0 ? (
             <div className="flex flex-col w-full gap-4 animate-fade-in">
               {ledgerData.transactions.map((transaction) => (
-                <SwipeableElement
-                  isOpen={transaction.id === swipedItem}
-                  onOpenChange={() => setSwipedItem(transaction.id)}
-                  onCloseOthers={() => {
-                    setSwipedItem(null);
-                    setDragCounter((c) => c + 1);
-                  }}
-                  cancelConfirmSignal={dragCounter}
-                  onEdit={() =>
-                    transaction.type !== "initial"
-                      ? router.push(`/transactions/edit?id=${transaction.id}`)
-                      : router.push(`/accounts/edit?id=${account?.id}`)
-                  }
-                  onDelete={
-                    transaction.type !== "initial"
-                      ? () => handleDeleteTransaction(transaction.id)
-                      : undefined
-                  }
+                <TransactionItem
                   key={transaction.id}
-                  confirmDelete
-                >
-                  <TransactionItem
-                    account={account!}
-                    transaction={transaction}
-                    accounts={accounts}
-                    balanceAfter={transaction.balanceAfter}
-                  />
-                </SwipeableElement>
+                  account={account!}
+                  transaction={transaction}
+                  accounts={accounts}
+                  balanceAfter={transaction.balanceAfter}
+                  readOnly
+                />
               ))}
               <div className="flex items-center justify-between px-2 pt-3 border-t border-elements-border">
                 <span className="text-[9px] text-secondary">

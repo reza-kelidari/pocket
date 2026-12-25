@@ -29,6 +29,7 @@ export default function TransactionDetail() {
   const [isLoading, setIsLoading] = useState(true);
 
   const txID = searchParams.get("id") ?? "";
+  const isReadOnly = searchParams.get("readonly") === "true";
 
   const isTxDebit =
     transaction?.type === "debit" || transaction?.type === "initial";
@@ -100,24 +101,26 @@ export default function TransactionDetail() {
       <div className="grid gap-7.5">
         <NavbarTitle title="مشاهده تراکنش">
           {(() => {
-            if (isLoading) return <CapsuleLoading />;
+            if (!isReadOnly) {
+              if (isLoading) return <CapsuleLoading />;
 
-            const isInitial = transaction?.type === "initial";
-            const href = isInitial
-              ? `/accounts/edit?id=${transaction?.debit}`
-              : `/transactions/edit?id=${transaction?.id}`;
-            const label = isInitial ? "ویرایش حساب" : "ویرایش";
+              const isInitial = transaction?.type === "initial";
+              const href = isInitial
+                ? `/accounts/edit?id=${transaction?.debit}`
+                : `/transactions/edit?id=${transaction?.id}`;
+              const label = isInitial ? "ویرایش حساب" : "ویرایش";
 
-            return (
-              <Capsule
-                href={href}
-                Icon={Pen}
-                primary={!isInitial}
-                className={`${PrimaryColors.secondary.box} animate-fade-in`}
-              >
-                {label}
-              </Capsule>
-            );
+              return (
+                <Capsule
+                  href={href}
+                  Icon={Pen}
+                  primary={!isInitial}
+                  className={`${PrimaryColors.secondary.box} animate-fade-in`}
+                >
+                  {label}
+                </Capsule>
+              );
+            }
           })()}
         </NavbarTitle>
       </div>

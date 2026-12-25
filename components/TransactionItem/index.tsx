@@ -9,7 +9,6 @@ import { IconComponent } from "@/icons/types";
 import Transfer from "@/icons/General/Transfer";
 import {
   findCategoryIcon,
-  TransactionCategories,
 } from "@/utility/shared/transactionCategories";
 
 type TransactionItemParamsType = {
@@ -18,6 +17,7 @@ type TransactionItemParamsType = {
   accounts: AccountType[];
   /** Balance immediately after this transaction. Shown below the amount. */
   balanceAfter?: number;
+  readOnly?: boolean;
 };
 
 export default function TransactionItem({
@@ -25,6 +25,7 @@ export default function TransactionItem({
   account,
   accounts,
   balanceAfter,
+  readOnly
 }: TransactionItemParamsType) {
   const { id: txID, name, time, type, value, debit, credit } = transaction;
 
@@ -64,7 +65,7 @@ export default function TransactionItem({
 
   return (
     <Link
-      href={`/transactions/detail?id=${txID}`}
+      href={`/transactions/detail?id=${txID}${readOnly && "&readonly=true"}`}
       className="w-full flex items-center gap-2.5"
     >
       <div
