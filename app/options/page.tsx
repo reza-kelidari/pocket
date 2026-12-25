@@ -6,6 +6,7 @@ import { PrimaryColors } from "@/utility/shared/colors";
 import Database from "@/icons/General/Database";
 import Forbidden from "@/icons/General/Forbidden";
 import Tag from "@/icons/General/Tag";
+import Logout from "@/icons/General/Logout";
 import { usePathname } from "next/navigation";
 
 export default function Options() {
@@ -40,6 +41,12 @@ export default function Options() {
       color: PrimaryColors.primary,
       Icon: Database,
       link: `${pathname}/privacy`,
+    },
+    {
+      name: "خروج از حساب",
+      color: PrimaryColors.red,
+      Icon: Logout,
+      link: `${pathname}/logout`,
     },
   ];
 

@@ -4,8 +4,11 @@ Pocket is a Persian-language personal finance and accounting application built w
 
 The application is mobile-first, right-to-left, and uses the Jalali calendar.
 
+**Pocket is self-contained:** authentication (login, signup, sessions, logout) is built into the app itself, and everything — user accounts, sessions, and financial data — lives in a single PostgreSQL database on your own server. There is no external auth service anymore.
+
 ## Features
 
+- Built-in authentication: login, optional signup, logout, database-backed sessions
 - Account management with multiple account types, including bank accounts, wallets, investment accounts, and crypto wallets
 - Customizable account colors
 - Drag-and-drop ordering for accounts
@@ -25,11 +28,11 @@ The application is mobile-first, right-to-left, and uses the Jalali calendar.
 
 | Technology     | Purpose                               |
 | -------------- | ------------------------------------- |
-| Next.js 16     | React framework and routing           |
+| Next.js 16     | React framework, routing, and API     |
 | React 19       | User interface                        |
 | TypeScript     | Type safety                           |
 | Tailwind CSS 4 | Styling                               |
-| PostgreSQL     | Database                              |
+| PostgreSQL     | Single database for auth + data       |
 | pg             | PostgreSQL client                     |
 | dnd-kit        | Drag and drop                         |
 | ExcelJS        | Excel template generation and parsing |
@@ -41,17 +44,53 @@ The application is mobile-first, right-to-left, and uses the Jalali calendar.
 ### Prerequisites
 
 - Node.js 20 or higher
-- PostgreSQL
-- An external authentication service
+- A PostgreSQL server (e.g. on your external server) reachable from the app
 
 ### Environment Variables
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` and fill it in:
 
 ```env
-DATABASE_URL=postgresql://user:password@localhost:5432/pocket
+PORT=3000
+APP_ENV=production
+APP_BASE_URL=https://pocket.example.ir
+
+# The single database that holds users, sessions AND financial data
+DATABASE_URL=postgres://user:password@host:5432/pocket
+
+# Secret used to sign session cookies (required)
+SESSION_SECRET=<node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
+
+# Whether new-user registration is open (true/false)
+SIGNUP=true
 ```
 
+`SESSION_SECRET` is the same secret the legacy auth service used — keep it identical across the migration so existing login cookies remain valid.
+
+### Database setup
+
+Create the unified schema (idempotent, safe to re-run):
+
+```bash
+npm run db:init
+```
+
+This creates `users`, `session`, `accounts`, `tags` and `transactions` (plus the `account_type` / `account_color` enums and indexes) in the database from `DATABASE_URL`.
+
+#### Migrating from the old split deployment
+
+If you previously ran the separate `auth` service, point the migration at the old databases and run it once:
+
+```env
+SOURCE_AUTH_DATABASE_URL=postgres://...@host:5432/auth
+SOURCE_POCKET_DATABASE_URL=postgres://...@host:5432/pocket
+```
+
+```bash
+npm run db:migrate
+```
+
+Users, sessions, accounts, tags and transactions are copied into the unified database (`ON CONFLICT DO NOTHING`, so re-running is safe). After the migration the old services can be retired; existing login cookies keep working because the session table and cookie format are unchanged.
 
 ### Installation
 
@@ -89,56 +128,56 @@ pm2 start npm --name pocket -- start
 
 ## Scripts
 
-| Script          | Description                          |
-| --------------- | ------------------------------------ |
-| `npm run dev`   | Start the development server         |
-| `npm run build` | Build the application for production |
-| `npm start`     | Start the production server          |
-| `npm run lint`  | Run ESLint                           |
+| Script                 | Description                                    |
+| ---------------------- | ---------------------------------------------- |
+| `npm run dev`          | Start the development server                   |
+| `npm run build`        | Build the application for production           |
+| `npm start`            | Start the production server                    |
+| `npm run lint`         | Run ESLint                                     |
+| `npm run db:init`      | Create/refresh the unified database schema    |
+| `npm run db:migrate`   | Import data from the old split deployment     |
 
 ## Project Structure
 
 ```text
-app/            Application pages and API routes
-components/     Reusable UI components
-icons/          SVG icon components
-utility/        Business logic, types, and helpers
-public/         Static assets
+app/                Application pages and API routes
+app/login           Built-in login page
+app/signup          Built-in signup page
+app/api/auth/       Login, signup, logout, config and session check
+components/         Reusable UI components
+components/AuthCard Shared card/field/button pieces for the auth pages
+icons/              SVG icon components
+utility/auth/       Session management, password hashing, rate limiting
+utility/db/         Database access layer
+utility/balance/    Balance calculation and balance state management
+utility/import/     Excel template generation, parsing, and import logic
+db/schema.sql       Unified database schema
+scripts/            db:init / db:migrate helpers
+public/             Static assets
 ```
-
-### Main Modules
-
-| Module                        | Description                                                             |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| `app/accounts`                | Account creation, editing, deletion, and details                        |
-| `app/transactions`            | Transaction recording, editing, filtering, and details                  |
-| `app/options`                 | Tags, backup and restore, Excel import, delete all data, privacy policy |
-| `app/api`                     | API routes for accounts, transactions, and tags                         |
-| `components/ChartContainer`   | Balance history chart                                                   |
-| `components/SwipeableElement` | Swipe-to-edit and swipe-to-delete interactions                          |
-| `components/SortableElement`  | Drag-and-drop account ordering                                          |
-| `utility/db`                  | Database access layer                                                   |
-| `utility/balance`             | Balance calculation and balance state management                        |
-| `utility/import`              | Excel template generation, parsing, and import logic                    |
 
 ## Authentication
 
-Pocket uses an external authentication service on a same domain (you should use a subdomain for authentication).
+Authentication is part of the application:
 
-If the user does not have a valid session, the application redirects them to the authentication service. After authentication, a session cookie is used to identify the user.
+- `GET /api/auth/me` — returns the current user id (401 when not signed in)
+- `POST /api/auth/login` — verifies credentials (scrypt) and opens a session
+- `POST /api/auth/signup` — creates an account (only while `SIGNUP=true`) and opens a session
+- `POST /api/auth/logout` — destroys the session
+- `GET /api/auth/config` — reports whether signup is open (used by the login page)
 
-All API requests are protected and scoped to the authenticated user.
+Sessions are rows in the `session` table; the browser holds a signed, httpOnly `auth` cookie for 30 days. Visitors without a session are routed to `/login` (via `/splash`), and every API request is scoped to the authenticated user id.
+
+Passwords are stored as `scrypt:salt:hash` — the same format as the legacy auth service, so imported users keep their passwords.
 
 ## Default Accounts
 
 When a user initializes the application for the first time, the following default accounts are created:
 
-- Wallet
-- Claims
-- Debts
-- Funds in transit
-
-These accounts help structure common personal accounting scenarios.
+- Wallet (کیف پول نقدی)
+- Claims (طلب‌ها)
+- Debts (بدهی‌ها)
+- Funds in transit (وجوه در راه)
 
 ## Backup and Restore
 

@@ -17,11 +17,8 @@ export default function Splash() {
         setError(null);
         const authRes = await fetch("/api/auth/me");
         if (authRes.status === 401) {
-          const configRes = await fetch("/api/env-config");
-          const config = await configRes.json();
-          const currentUrl = window.location.origin + fromPath;
           router.replace(
-            `${config.authServiceUrl}/?redirect=${encodeURIComponent(currentUrl)}`,
+            `/login?redirect=${encodeURIComponent(fromPath)}`,
           );
           return;
         }

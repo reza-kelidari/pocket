@@ -102,3 +102,22 @@ body {
 .animate-fade-out {
   animation: fadeOut 0.3s ease-in-out forwards;
 }
+
+@keyframes shake {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.45s;
+}
