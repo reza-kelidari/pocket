@@ -90,7 +90,11 @@ function LoginForm() {
     : "";
 
   return (
-    <AuthCard title="ورود" subtitle="برای ادامه وارد حسابت شو" shakeCount={shakeCount}>
+    <AuthCard
+      title="ورود"
+      subtitle="برای ادامه وارد حسابت شو"
+      shakeCount={shakeCount}
+    >
       <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
         <AuthField
           id="username"
@@ -119,21 +123,29 @@ function LoginForm() {
 
         <AuthError message={error} />
 
+        <br />
+
+        <p className="text-xs text-center">
+          با استفاده‌از جیب، شما با{" "}
+          <Link href="/privacy" className="text-primary">
+            سیاست حریم خصوصی
+          </Link>{" "}
+          ما موافق می‌کنید.
+        </p>
+
         <AuthButton loading={loading} success={success}>
-          {success ? " ورود موفق" : "ورود"}
+          {success ? "ورود موفق" : "ورود"}
         </AuthButton>
       </form>
 
-      <p className="mt-4 text-center text-[13px] text-secondary">
-        حساب نداری؟{" "}
-        {signupEnabled ? (
-          <Link href={`/signup${signupQuery}`} className="text-primary font-semibold">
-            ثبت‌نام
-          </Link>
-        ) : (
-          <span className="text-[#cbd5e1]">ثبت‌نام</span>
-        )}
-      </p>
+      {signupEnabled && (
+        <Link
+          href={`/signup${signupQuery}`}
+          className="mt-8 flex items-center justify-center gap-2 text-sm text-primary font-bold"
+        >
+          حساب نداری؟ ثبت‌نام کن!
+        </Link>
+      )}
     </AuthCard>
   );
 }

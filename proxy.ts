@@ -16,7 +16,11 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/splash") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup") ||
-    pathname.startsWith("/api");
+    pathname.startsWith("/api") ||
+    pathname.startsWith("/privacy") ||
+    pathname.endsWith(".svg") ||
+    pathname.endsWith(".jpg") ||
+    pathname.endsWith(".png")
 
   if (isPublic) {
     return NextResponse.next();

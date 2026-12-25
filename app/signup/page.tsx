@@ -148,24 +148,31 @@ function SignupForm() {
 
         <AuthError message={error} />
 
+        <br />
+
+        <p className="text-xs text-center">
+          با استفاده‌از جیب، شما با{" "}
+          <Link href="/privacy" className="text-primary">
+            سیاست حریم خصوصی
+          </Link>{" "}
+          ما موافق می‌کنید.
+        </p>
+
         <AuthButton loading={loading} success={success}>
           {success ? " حساب ساخته شد" : "ساخت حساب"}
         </AuthButton>
       </form>
 
-      <p className="mt-4 text-center text-[13px] text-secondary">
-        حساب داری؟{" "}
-        <Link
-          href={
-            redirectTo
-              ? `/login?redirect=${encodeURIComponent(redirectTo)}`
-              : "/login"
-          }
-          className="text-primary font-semibold"
-        >
-          وارد شو
-        </Link>
-      </p>
+      <Link
+        href={
+          redirectTo
+            ? `/login?redirect=${encodeURIComponent(redirectTo)}`
+            : "/login"
+        }
+        className="mt-8 flex items-center justify-center gap-2 text-sm text-primary font-bold"
+      >
+        حساب داری؟ وارد شو!
+      </Link>
     </AuthCard>
   );
 }
